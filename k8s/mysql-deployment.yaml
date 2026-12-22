@@ -2,13 +2,17 @@ apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: mysql-pv
+
 spec:
   capacity:
     storage: 1Gi
+
   accessModes:
     - ReadWriteOnce
+
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
+
   hostPath:
     path: /data/mysql
     type: DirectoryOrCreate
@@ -20,11 +24,14 @@ kind: PersistentVolumeClaim
 metadata:
   name: mysql-pvc
   namespace: devops
+
 spec:
   accessModes:
     - ReadWriteOnce
+
   storageClassName: ""
   volumeName: mysql-pv
+
   resources:
     requests:
       storage: 1Gi
@@ -36,6 +43,7 @@ kind: Deployment
 metadata:
   name: mysql
   namespace: devops
+
 spec:
   replicas: 1
 
@@ -60,14 +68,17 @@ spec:
             - containerPort: 3306
 
           env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: "root123"
+
             - name: MYSQL_DATABASE
-              value: test_db
+              value: "test_db"
 
             - name: MYSQL_USER
-              value: devops
+              value: "devops"
 
             - name: MYSQL_PASSWORD
-              value: devops
+              value: "devops"
 
           volumeMounts:
             - name: mysql-storage
@@ -78,7 +89,7 @@ spec:
               command:
                 - sh
                 - -c
-                - 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$MYSQL_USER" springdb -e "SELECT 1"'
+                - 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$MYSQL_USER" test_db -e "SELECT 1"'
             initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 5
@@ -95,6 +106,7 @@ kind: Service
 metadata:
   name: mysql
   namespace: devops
+
 spec:
   type: ClusterIP
 
